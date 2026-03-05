@@ -484,7 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         focusNode: _descriptionFocusNode,
                         allOptions: provider.allDescriptions,
                         label: "Descripción (Opcional)",
-                        icon: Icons.comment,
+                        icon: Icons.chat_outlined,
                       );
                     },
                   ),
@@ -564,31 +564,51 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       },
       borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: _isSplitMode
-              ? Theme.of(context).colorScheme.primaryContainer
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+        child: Column(
           children: [
-            Icon(
-              _isSplitMode ? Icons.call_merge : Icons.call_split,
-              color: _isSplitMode
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : null,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              _isSplitMode ? "Desglose Activado" : "Desglosar Gasto",
-              style: TextStyle(
-                fontWeight: _isSplitMode ? FontWeight.bold : FontWeight.normal,
-                color: _isSplitMode
-                    ? Theme.of(context).colorScheme.onPrimaryContainer
-                    : null,
-              ),
+            // El gato animado / emoji
+            _isSplitMode
+                ? const Align(
+                    alignment: Alignment.center,
+                    child: Text('🐈‍⬛', style: TextStyle(fontSize: 32)),
+                  )
+                : const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 40.0),
+                      child: Text('🐾  🐾', style: TextStyle(fontSize: 24)),
+                    ),
+                  ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Divider(color: Colors.grey.shade400, thickness: 1),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Transform.rotate(
+                    angle: 3.14159 / 4,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: Colors.teal,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Divider(color: Colors.grey.shade400, thickness: 1),
+                ),
+              ],
             ),
           ],
         ),
@@ -606,8 +626,14 @@ class _HomeScreenState extends State<HomeScreen> {
             _splitItems.add(SplitItem());
             _splitAmountControllers.add(TextEditingController());
           }),
-          icon: const Icon(Icons.add),
-          label: const Text("Agregar item"),
+          icon: Icon(Icons.add, color: Colors.teal.shade700),
+          label: Text(
+            "Agregar item",
+            style: TextStyle(
+              color: Colors.teal.shade700,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ],
     );
@@ -617,96 +643,125 @@ class _HomeScreenState extends State<HomeScreen> {
     final item = _splitItems[index];
     final amountCtrl = _splitAmountControllers[index];
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Text(
-                  "#${index + 1}",
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: TextFormField(
-                    controller: amountCtrl,
-                    decoration: const InputDecoration(
-                      labelText: "Monto",
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.only(top: 8, bottom: 12, left: 12, right: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.teal, width: 1.5),
+      ),
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // 1 ◆
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "${index + 1}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Colors.teal.shade700,
+                        ),
                       ),
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ThousandsFormatter(),
+                      const SizedBox(width: 4),
+                      Transform.rotate(
+                        angle: 3.14159 / 4,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          color: Colors.teal,
+                        ),
+                      ),
                     ],
-                    onChanged: (val) {
-                      setState(() {
-                        item.amount = parseFormattedInt(val);
-                      });
-                    },
                   ),
-                ),
-                if (_splitItems.length > 2)
-                  IconButton(
-                    icon: const Icon(
-                      Icons.remove_circle_outline,
-                      color: Colors.red,
-                      size: 20,
+                  const SizedBox(width: 16),
+                  // Monto field
+                  Expanded(
+                    child: TextFormField(
+                      controller: amountCtrl,
+                      textAlign: TextAlign.center,
+                      decoration: const InputDecoration(
+                        hintText: "Monto",
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(vertical: 8),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ThousandsFormatter(),
+                      ],
+                      onChanged: (val) {
+                        setState(() {
+                          item.amount = parseFormattedInt(val);
+                        });
+                      },
                     ),
-                    onPressed: () => setState(() {
-                      _splitItems.removeAt(index);
-                      _splitAmountControllers[index].dispose();
-                      _splitAmountControllers.removeAt(index);
-                    }),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
                   ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Categoría",
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
+                  const SizedBox(
+                    width: 24,
+                  ), // Balance the row for the delete icon
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Grupo A and Grupo B stack
+              Padding(
+                padding: const EdgeInsets.only(left: 32.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 180,
+                      child: TextFormField(
+                        decoration: const InputDecoration(
+                          hintText: "Grupo A",
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        initialValue: item.groupA,
+                        onChanged: (val) => item.groupA = val.trim(),
                       ),
                     ),
-                    initialValue: item.groupA,
-                    onChanged: (val) => item.groupA = val.trim(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: "Subcategoría",
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: 180,
+                      child: TextFormField(
+                        decoration: const InputDecoration(
+                          hintText: "Grupo B",
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        initialValue: item.groupB,
+                        onChanged: (val) => item.groupB = val.trim(),
                       ),
                     ),
-                    initialValue: item.groupB,
-                    onChanged: (val) => item.groupB = val.trim(),
-                  ),
+                  ],
                 ),
-              ],
+              ),
+            ],
+          ),
+          // Remove button (top right)
+          if (_splitItems.length > 2)
+            Positioned(
+              right: -12,
+              top: -12,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                onPressed: () => setState(() {
+                  _splitItems.removeAt(index);
+                  _splitAmountControllers[index].dispose();
+                  _splitAmountControllers.removeAt(index);
+                }),
+              ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
